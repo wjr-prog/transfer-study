@@ -1,10 +1,8 @@
 # 转运实验图录
-
-基于操作视频的具身任务奖励赋值研究。
-
-- [在线图录](https://wjr-prog.github.io/transfer-study/)
-- [实验复现材料和校验说明](repro/README.md)
-
-可在本地打开 `index.html`。请保留同级的 `repro/` 目录，否则页面内的材料下载链接无法使用。实验结果来自合成仿真，不代表实物精度或奖励赋值已经验证。
-
-内嵌的 Noto Sans CJK SC 字体使用 [SIL Open Font License 1.1](licenses/Noto-Sans-CJK-OFL.txt)。
+离线阅读：完整解压此目录，双击 index.html。目录不依赖服务器、第三方字体源或本机绝对路径。所有文件须保持相对位置。
+新版首页用同帧原片、600 帧曲线和数字遮挡依次解释读数的意义。reference.html 是公开技术图录的原文件，可重播三组原片及六个校验工况，核对详细读数和旧奖励链。主站原有章节的深链接仍可通过 index.html 访问。
+## 公开底稿和证据
+来源：[wjr-prog/transfer-study](https://github.com/wjr-prog/transfer-study)，基线 64059f998b6660482dddfe9047662b12626653ea。情境片不是测量视频；两种起停来自独立的补充仿真，不验证旧奖励链或现实水体精度。
+plates/ 中的局部图从公开同帧 RGB 像素按相同范围裁切；视频和数据来自公开材料。新的整段曲线直接由两份原始观测 CSV 的 600 帧读数绘制。repro/ 保留九份公开 ZIP 和原材料说明；plates/published-checksums.txt 是九份 ZIP 的补充摘要清单。
+## 文件许可
+沿用公开底稿各文件现有说明。本展示不改变原材料及随附字体的许可，不额外授予专利实施许可。
