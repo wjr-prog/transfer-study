@@ -41,3 +41,153 @@
 .water-side p{font-size:clamp(17px,1.25vw,18px);line-height:1.75;max-width:22em}
 @media(max-width:760px){.optical-open{padding:36px 0}.optical-slow{padding:35px 0 50px}.water-split{display:block}.water-side{margin-bottom:24px}.optical-page .water-intro{margin-bottom:18px}.optical-page video{max-height:none}.optical-entry{font-size:14px}.optical-page .mast nav a{white-space:nowrap}}
 
+
+/* The preparation notes open in place; the data links and reading location stay put. */
+.start-guide{border-top:0}.guide-body{max-width:48rem;padding:2px 0 18px}
+.guide-body h3{font-size:18px;margin:9px 0 5px}.guide-body ol{margin:8px 0 14px;padding-inline-start:1.45em}
+.guide-body li{margin:.45em 0;font-size:16px;line-height:1.65;color:#40484d}
+.guide-body code{font-family:ui-monospace,Consolas,monospace;font-size:.91em;overflow-wrap:anywhere}
+.guide-body .guide-files{list-style:none;padding:0;margin:7px 0 0}.guide-files li{margin:.1em 0}
+
+/* A near-field water observation sits beside its scientific scope, before the data series. */
+.water-inline{padding:clamp(45px,4.7vw,73px) 0;border-bottom:1px solid var(--line);background:#fff;scroll-margin-top:0}
+.water-inline-grid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.08fr);gap:clamp(42px,7vw,105px);align-items:center}
+.water-inline-copy{max-width:28em}.water-kicker,.water-inline figcaption{font-size:15px;line-height:1.65;color:var(--metal)}
+.water-inline h2{font-family:"Atlas Display","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;font-size:clamp(32px,2.9vw,44px);font-weight:500;line-height:1.3;letter-spacing:-.035em;margin:13px 0}
+.water-inline-copy>p:not(.water-kicker){font-size:clamp(17px,1.25vw,18px);line-height:1.8;color:#3f474b}.water-inline .ink-link{margin-top:15px}
+.water-inline figure{max-width:650px;width:100%;justify-self:end}.water-inline video{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:#171a1d}
+.water-inline figcaption{display:flex;justify-content:space-between;padding-top:7px}.water-inline video:focus-visible{outline-offset:3px}
+@media(max-width:760px){.water-inline-grid{grid-template-columns:1fr;gap:20px}.water-inline figure{justify-self:start}.mast nav a[href^="#water-demo"]{display:none}}
+
+/* Distinguish the work of selecting a trial from starting its actual video. */
+.media-bar,.water-inline figcaption.media-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:9px 0;color:var(--metal);font-size:15px;line-height:1.45}
+.media-bar a{font-size:15px;color:var(--navy)}.media-action{display:inline-flex;align-items:center;gap:9px;padding:5px 10px;min-height:38px;border:1px solid #48535d;border-radius:2px;font-size:16px;font-weight:550;line-height:1.4;color:#17212a;background:transparent;white-space:nowrap}
+.media-action:hover{background:#edf0f1}.media-action[hidden]{display:none}.media-icon{font:15px/1 ui-monospace,monospace}.media-status:empty{display:none}.media-status{color:#6e301e;font-size:15px;margin:8px 0}
+.cal-actions{border-bottom:1px solid var(--line)}.cal-detail .media-action{margin:0}.optical-page .media-bar{border-bottom:1px solid var(--line)}
+
+.cal-observe{padding:10px 0 3px;font-size:15px;line-height:1.65;color:#444e57}
+.data-locate{margin:6px 0 0;padding:3px 0;background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--navy);font-size:15px}.data-locate[hidden]{display:none}
+
+.film-options{display:flex;align-items:stretch;gap:0 15px;margin:0 0 10px}.film-options button,.lens-action{padding:4px 1px;background:none;border:0;min-height:34px;font-size:15px;color:var(--metal)}
+.film-options button[aria-pressed=true]{color:var(--ink);border-bottom:2px solid currentColor;font-weight:600}.film-options button:hover,.lens-action:hover{text-decoration:underline;text-underline-offset:4px}
+.lens-action{color:var(--navy);text-decoration:underline;text-underline-offset:4px}.lens-action[hidden],.tube-lens[hidden]{display:none}
+.cam-stage{position:relative}.cam-stage>video{display:block}.tube-lens{position:absolute;top:4%;left:3%;width:clamp(112px,27%,172px);margin:0;background:#182028;border:1px solid #e2e6e7;pointer-events:none;color:#fff}
+.tube-lens canvas{display:block;width:100%;height:auto;aspect-ratio:85/100}.cal-detail .tube-lens figcaption{display:block;padding:4px 5px;border:0;color:white;background:#182028;font:500 12px/1.3 system-ui,sans-serif;text-align:center}
+
+/* The loupe must not cover Chromium's native play, time, scrub or fullscreen controls. */
+.tube-lens{top:8px;max-width:158px}
+.cal-detail .tube-lens figcaption{margin:0;min-height:0}
+
+/* Two paper values from the optical appendix. Preserve source media, graph semantics, and the original hero. */
+@media screen and (min-width:761px){
+  .atlas-main{--secondary:#4b5660;--paper-alt:#f0f2f2}
+  .atlas-main .cover h1{letter-spacing:-.035em;text-wrap:balance}
+  .atlas-main .cover .lead{line-height:1.75;max-width:23em}
+  .atlas-main .water-inline,.atlas-main .gap-spread,.atlas-main .verdict{background:var(--paper-alt)}
+  .atlas-main .frame-spread,.atlas-main .trace-spread,.atlas-main .calibration,.atlas-main .materials{background:var(--paper)}
+  .atlas-main .water-inline-grid{grid-template-columns:minmax(0,.68fr) minmax(0,1.22fr);gap:7%}
+  .atlas-main .water-inline figure{max-width:735px}
+  .atlas-main .water-inline{padding:clamp(40px,4.25vw,64px) 0;border-bottom:1px solid #d9dedf}
+  .atlas-main .water-inline h2,.atlas-main .spread h2{line-height:1.2;font-weight:500;letter-spacing:-.035em}
+  .atlas-main .water-inline h2{font-size:clamp(34px,3.1vw,48px);margin:17px 0 13px}
+  .atlas-main .water-inline-copy>p:not(.water-kicker),.atlas-main .intro-row p,.atlas-main .gap-copy>p,
+  .atlas-main .verdict-main p{color:var(--secondary);font-size:clamp(17px,1.25vw,18px);line-height:1.75;letter-spacing:0}
+  .atlas-main .water-inline-copy>p:not(.water-kicker){max-width:22em}
+  .atlas-main .intro-row{align-items:start;margin:19px 0 30px;gap:7%}
+  .atlas-main .intro-row p{max-width:26em}
+  .atlas-main .spread{padding:clamp(50px,5.3vw,79px) 0}
+  .atlas-main .spread h2{font-size:clamp(34px,3.15vw,46px)}
+  .atlas-main .section-tag{color:var(--secondary)}
+  .atlas-main .trace-spread{border-top:1px solid var(--line)}
+  .atlas-main .chart-intro{display:block;margin-bottom:22px}
+  .atlas-main .chart-intro p{margin-top:12px;max-width:46em}
+  .atlas-main .chart-figure figcaption{font-size:15px;line-height:1.65;max-width:66em;color:var(--secondary)}
+  .atlas-main .plot text{font-size:16.5px;fill:#4b5660}
+  .atlas-main .run-summary{margin-top:16px;padding-top:15px;grid-template-columns:max-content max-content minmax(210px,1fr);gap:3.5%;align-items:baseline}
+  .atlas-main .run-summary>div{display:flex;flex-flow:row wrap;align-items:baseline;gap:8px;white-space:nowrap}
+  .atlas-main .run-summary b{font-size:clamp(25px,2vw,29px);letter-spacing:-.025em}
+  .atlas-main .run-summary>p{color:var(--secondary);font-size:16px;line-height:1.65}
+  .atlas-main .gap-copy h2{margin:18px 0 15px}.atlas-main .gap-copy .finding{margin-top:12px;font-size:16px;font-weight:400}
+  .atlas-main .cal-grid{grid-template-columns:minmax(0,.63fr) minmax(0,1.16fr);gap:7%}
+  .atlas-main .cal-detail video{max-height:clamp(320px,42vh,400px)}
+  .atlas-main .cal-list button[aria-pressed=true]{background:#e9eef0;color:var(--navy);border-bottom-color:#9ca8ae;font-weight:600}
+  .atlas-main .cal-list button:not([aria-pressed=true]) i{color:#6b747b}
+  .atlas-main .verdict{color:var(--ink);border-top:1px solid #d9dedf;border-bottom:1px solid #d9dedf}
+  .atlas-main .verdict-main{grid-template-columns:minmax(0,.78fr) minmax(0,1.08fr);align-items:start;gap:7%;margin-top:18px}
+  .atlas-main .verdict h2{color:var(--ink)}.atlas-main .verdict .ink-link{color:var(--navy)}
+  .atlas-main .verdict-main p{max-width:32em}.atlas-main .verdict-main p+p{margin-top:11px}
+  .atlas-main .optical-entry{border-color:var(--line)}
+}
+@media screen and (min-width:761px) and (max-width:1120px){
+  .atlas-main .plot text{font-size:19.2px}
+  .atlas-main .cal-detail .cal-actions{gap:7px 11px}
+  .atlas-main .run-summary{grid-template-columns:max-content max-content 1fr;gap:2.7%}
+  .atlas-main .run-summary>div{gap:6px}.atlas-main .run-summary span{font-size:14px}
+}
+
+@media screen and (min-width:761px){.atlas-main .cover .lead,.atlas-main .verdict h2{text-wrap:balance}}
+
+@media screen and (min-width:761px){.atlas-main .verdict-main p{text-wrap:pretty}}
+
+/* Clear but secondary view preference; no new playback controls or clocks. */
+.atlas-main .cal-quality{margin-inline-start:auto;white-space:nowrap}
+.atlas-main .cal-quality[aria-pressed="true"]{font-weight:650;text-decoration-thickness:2px}
+.atlas-main .cal-seek-status:not(:empty){display:block;margin-top:4px;color:#4b5660;font-size:15px;line-height:1.6}
+.atlas-main .cal-seek-status:empty{display:none}
+
+/* R3.3: tone and emphasis only. Same controls and plots; paper rhythm stays on the existing grid. */
+.atlas-main,.optical-page{--action-ink:#232627;--action-secondary:#4b5154;--action-line:#adb3b5}
+.atlas-main .stops button[aria-pressed="true"]{border-bottom-color:var(--action-ink);color:var(--action-ink)}
+.atlas-main .stops button:hover{color:var(--action-ink)}
+.atlas-main .view-switch button:not([aria-pressed="true"]){color:var(--action-secondary)}
+.atlas-main .cal-list button[aria-pressed="true"]{background:#ebeded;color:var(--action-ink);border-bottom-color:var(--action-line);box-shadow:inset 2px 0 0 var(--action-ink)}
+.atlas-main .cal-list button[aria-pressed="true"] i{color:#343839}
+.atlas-main .cal-list button:not([aria-pressed="true"]):hover{background:#edf0f0}
+.atlas-main .trace-reader input{accent-color:#323638}
+.atlas-main .water-inline .ink-link,
+.atlas-main .figure-note a,
+.atlas-main .cal-top a,
+.atlas-main .cal-record a,
+.atlas-main .lens-action,
+.atlas-main .shelf-notes a,
+.atlas-main .optical-entry a,
+.atlas-main .verdict .ink-link,
+.atlas-main .data-files a,
+.atlas-main .shelf .download,
+.optical-page .media-bar a{color:var(--action-secondary)}
+.atlas-main .cal-actions .lens-action[aria-pressed="true"]{color:var(--action-ink);text-decoration-thickness:2px}
+.atlas-main #cal-seek,
+.atlas-main .gap-copy .ink-link,
+.atlas-main .shelf .download[href$="matched-path-synthetic-evidence.zip"]{color:var(--action-ink)}
+.atlas-main :is(.water-inline,.cal-detail) .media-action,
+.optical-page .media-action{color:#fff;background:#272a2c;border-color:#272a2c}
+.atlas-main :is(.water-inline,.cal-detail) .media-action:hover,
+.optical-page .media-action:hover{color:#fff;background:#393d40;border-color:#393d40}
+
+/* Carry the annex's paper and ink through the later chapters. Existing grid and type sizes remain fixed. */
+@media screen and (min-width:761px){
+  .atlas-main .trace-spread .chart-intro,
+  .atlas-main .calibration .intro-row,
+  .atlas-main .materials .intro-row{margin-bottom:26px}
+  .atlas-main .verdict{background-color:var(--paper)}
+  .atlas-main :is(.trace-spread,.calibration,.materials) .intro-row p,
+  .atlas-main .verdict-main p{color:#414649}
+  .atlas-main :is(.trace-spread,.calibration,.materials,.verdict) .section-tag{color:#4c5053}
+}
+
+/* R3.4: deep blue marks playback and the selected water segment, not utility actions. */
+.atlas-main{--play-accent:#1b3a5c;--play-accent-hover:#284c70}
+.atlas-main .cal-detail .media-action{background:var(--play-accent);border-color:var(--play-accent)}
+.atlas-main .cal-detail .media-action:hover{background:var(--play-accent-hover);border-color:var(--play-accent-hover)}
+.atlas-main .water-inline .film-options button[aria-pressed="true"]{border-bottom-color:var(--play-accent)}
+
+/* R3.5: one readable chapter label; blue leads only to the key evidence or action. */
+@media screen and (min-width:761px){
+  .atlas-main .spread .section-tag{color:#343c40;font-weight:600}
+  .atlas-main .verdict{background-color:var(--paper-alt)}
+  .atlas-main .stops button[aria-pressed="true"]{border-bottom-color:var(--play-accent)}
+  .atlas-main .trace-reader input{accent-color:var(--play-accent)}
+  .atlas-main .gap-copy .ink-link,
+  .atlas-main .verdict .ink-link,
+  .atlas-main .shelf .download[href$="matched-path-synthetic-evidence.zip"]{color:var(--play-accent)}
+}

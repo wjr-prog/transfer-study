@@ -3,7 +3,7 @@ window.ARCHIVE_ANCHORS=["ab-whole-run-comparison","analysis-time-track","archive
   "use strict";
   const $=id=>document.getElementById(id), all=(q)=>[...document.querySelectorAll(q)];
   const root=document.documentElement, legacy=root.dataset.reference||"reference.html", repro=root.dataset.reproRoot||"repro/";
-  const chapters=new Set(["top","main","compare","run","limits","calibrate","verdict","materials"]);
+  const chapters=new Set(["top","main","water-demo","compare","run","limits","calibrate","verdict","materials"]);
   function archived(hash){
     const id=hash.slice(1);
     if(/^[\w:-]+$/.test(id) && !$(id) && window.ARCHIVE_ANCHORS.includes(id)){
@@ -30,9 +30,14 @@ window.ARCHIVE_ANCHORS=["ab-whole-run-comparison","analysis-time-track","archive
       link.href=objectURLs.get(p);link.target="_blank";link.rel="noopener";
     }else{link.href=v;}
   }
-  const groups={short:["A · 短起停","0.12 s"],long:["B · 长起停","0.80 s"],"short-obscured":["C · 短起停加遮挡","0.12 s"]};
-  const notes={95:"第 95 帧 · 0.792 s。此刻，短起停组的液面边缘读数偏离零位更多。",269:"第 269 帧 · 2.242 s。A 组仍可辨读；同一时刻，C 组的液面落入数字遮挡区，保留缺测。",599:"第 599 帧 · 4.992 s。A、C 此刻都接近零位；C 的末帧恢复可读，不会补回此前缺失的 54 帧。"};
-  const slider=$("trace-slider"),gline=$("trace-guide"),xAt=n=>51+1093*n/600,yAt=v=>107-87*v/6, calVideo=$("cal-video");
+  const groups={short:["A · 短加减速","0.12 s"],long:["B · 长加减速","0.80 s"],"short-obscured":["C · 短加减速＋遮挡","0.12 s"]};
+  const setup=$("frame-setup"), pairSetup={
+    95:setup.textContent,
+    269:"C 取自 A 的同一段视频，只在第 251 至 304 帧加入数字遮挡。两幅截图来自同一时刻，液面运动没有改变。",
+    599:"第 599 帧是末帧。C 的遮挡已经结束，此时可与同一时刻的 A 组画面对照。"
+  };
+  const notes={95:"第 95 帧（0.792 秒）：A 组的边缘读数比 B 组更偏离零位。",269:"第 269 帧（2.242 秒）：A 的液面边缘仍可读，C 的液面边缘被遮挡。",599:"第 599 帧（4.992 秒）：A、C 的读数都接近零位。末帧恢复可读不改变此前的缺测。"};
+  const slider=$("trace-slider"),gline=$("trace-guide"),xAt=n=>51+1093*n/600,yAt=v=>107-87*v/6, calPlayer=()=>$("cal-video");
   const initial={frame:95,mode:"detail",cal:0,trace:95};
   const validStop=new Set(db.stops.map(String));
   const readNumber=(r,min,max,alt)=>r!==null&&/^\d{1,3}$/.test(r)&&Number(r)>=min&&Number(r)<=max?Number(r):alt;
@@ -54,19 +59,177 @@ window.ARCHIVE_ANCHORS=["ab-whole-run-comparison","analysis-time-track","archive
       $(side+"-title").textContent=g[0];$(side+"-ramp").textContent=g[1];
       img.src=asset("plates/"+r.file+"-"+mode+".png");img.alt=g[0]+"，第 "+frame+" 帧，"+(mode==="detail"?"同尺度液面局部":"完整原始画面");
       val.classList.toggle("null",r.eta===null);
-      if(r.eta===null)val.textContent="不评分";else{const sm=document.createElement("small");sm.textContent="mm";val.replaceChildren(document.createTextNode(digest(r.eta)+" "),sm)}
+      if(r.eta===null)val.textContent="缺测";else{const sm=document.createElement("small");sm.textContent="mm";val.replaceChildren(document.createTextNode(digest(r.eta)+" "),sm)}
       link.textContent=group+" 原图 ↗";link.setAttribute("aria-label","查看 "+group+" 组第 "+frame+" 帧的完整原图，1280 × 960");link.title=group+" 组 · 第 "+frame+" 帧的完整 PNG";setSourceLink(link,"plates/"+r.file+"-frame.png");
-      if(side==="fb")$("fb-label").textContent=r.eta===null?"遮挡 · 缺测":"液面边缘读数";
+      if(side==="fb")$("fb-label").textContent=r.eta===null?"液面边缘读数 · 遮挡":"液面边缘读数";
     }
     all("[data-stop]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.stop)===frame)));
     all("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+    setup.textContent=pairSetup[frame];
     $("frame-caption").textContent=notes[frame];
   }
-  function renderCal(){
-    const i=state.cal,e=db.edge[i], src=calVideo.querySelector("source"), current=asset("plates/cal-"+i+".webm");
-    if(src.getAttribute("src")!==current){calVideo.pause();calVideo.preload="metadata";calVideo.poster=asset("plates/cal-"+i+".webp");src.src=current;calVideo.load()}
-    $("cal-name").textContent=e.label;$("cal-note").textContent=e.note;calVideo.setAttribute("aria-label",e.label+"，独立合成校验视频");
-    const clip=$("cal-original"),data=$("cal-record");setSourceLink(clip,"plates/cal-"+i+".webm");clip.title="打开「"+e.label+"」这一组的原片";data.href=repro+"edge-v3-"+e.case+".zip";data.title="下载「"+e.label+"」的原始视频与读数";
+  const caseCues=[
+    "看试管内的液面边缘。4.35 Hz 的起伏幅度小，全景里不容易辨认。",
+    "与第一组相比，液面边缘在相同时间内往复得更快。",
+    "这一组只改变光照。亮度虽有轻微变化，设定的液面保持不动。",
+    "试管整体平移，但液面在管内保持静止。这里核对相机校正后的读数。",
+    "液面在 2.09 至 2.41 秒间被挡。这是独立校验，与前文 C 组的 54 帧不是同一段视频。",
+    "1.81 至 2.08 秒间，灰块挡住左侧三个参考点。液面仍可见，但试管位置无法可靠对齐，这段不出读数。"
+  ];
+  const jumps={4:2.25,5:1.95},cue=$("cal-cue"),locate=$("cal-seek"),quality=$("cal-quality");
+  let showOriginalSize=false,qualityBindings;
+  const lastCalTimestamp=4.992; // Actual browser-file timestamp of frame 599 in all six cases/both sizes.
+  const calClip=$("cal-original");
+  const qualityNotice=document.createElement("p"),qualityCopy=document.createTextNode(""),qualityRetry=document.createElement("button");
+  qualityNotice.id="cal-quality-status";qualityNotice.className="media-status";
+  qualityNotice.setAttribute("role","status");qualityNotice.hidden=true;
+  qualityRetry.type="button";qualityRetry.className="data-locate";qualityRetry.textContent="重试原尺寸回放";
+  qualityNotice.append(qualityCopy,qualityRetry);$("cal-video-status").after(qualityNotice);
+  function getCalAnchor(player){
+    const held=player.dataset.heldLastFrame;
+    if(player.ended||(held&&Math.abs(player.currentTime-Number(held))<=.005))return {time:lastCalTimestamp,last:true};
+    return player.readyState>=2&&player.currentTime>0?{time:player.currentTime,last:false}:null;
+  }
+  function bindCalQuality(player,hd,lite,label){
+    qualityBindings?.abort();qualityBindings=new AbortController();
+    const opt={signal:qualityBindings.signal};
+    const requestedHD=showOriginalSize;
+    function refresh(){
+      if(player!==calPlayer())return;
+      const native=player.readyState>=1&&player.videoWidth===1280&&player.videoHeight===960;
+      const reduced=player.readyState>=1&&player.videoWidth===640&&player.videoHeight===480;
+      const fallback=requestedHD&&reduced;
+      quality.dataset.actual=native?"native":reduced?"light":"unloaded";
+      const current=native?"1280 × 960 原尺寸":reduced?"640 × 480 轻量":requestedHD?"1280 × 960 原尺寸":"640 × 480 轻量";
+      const retried=player.querySelector("source")?.dataset.retrySource;
+      setSourceLink(calClip,native?(retried||hd):reduced?lite:requestedHD?(retried||hd):lite);
+      calClip.title="打开「"+label+"」的 "+current+"回放；归档原片见下载包";
+      quality.title=fallback?"已选择原尺寸，但当前实际载入 640 × 480 轻量回放":
+        (native||reduced?"已载入 ":"已选择，尚未载入：")+current+"回放";
+      if(fallback){
+        const message="原尺寸视频未能载入，当前为 640 × 480 轻量回放。";
+        if(qualityCopy.data!==message)qualityCopy.data=message;
+        qualityNotice.hidden=false;quality.setAttribute("aria-describedby",qualityNotice.id);
+      }else{
+        qualityNotice.hidden=true;quality.removeAttribute("aria-describedby");
+      }
+    }
+    for(const event of ["loadstart","emptied","loadedmetadata","loadeddata","resize","error"])player.addEventListener(event,refresh,opt);
+    player.addEventListener("play",stopSeek,opt);
+    player.addEventListener("seeking",()=>{
+      if(!seekJob&&seekStatus.textContent.startsWith("已停在末帧"))seekStatus.textContent="";
+    },opt);
+    refresh();
+  }
+  quality.hidden=false;
+  quality.addEventListener("click",()=>{
+    const anchor=getCalAnchor(calPlayer());
+    showOriginalSize=!showOriginalSize;
+    renderCal(anchor);
+  });
+  qualityRetry.addEventListener("click",()=>{
+    if(!showOriginalSize||qualityNotice.hidden)return;
+    renderCal(getCalAnchor(calPlayer()),true);
+    quality.focus({preventScroll:true});
+  });
+  const seekStatus=$("cal-seek-status");
+  let seekJob=null;
+  function stopSeek(){
+    if(seekJob){seekJob.abort();seekJob=null}
+    seekStatus.textContent="";
+  }
+  function seekFrame(player,t,holdLast=false){
+    stopSeek();player.pause();
+    const task=new AbortController();seekJob=task;
+    const opt={signal:task.signal},label=t.toFixed(holdLast?3:2)+" 秒";
+    const inSeekable=()=>{
+      const q=player.seekable;for(let j=0;j<q.length;j++)if(t>=q.start(j)&&t<=q.end(j))return true;
+      return false;
+    };
+    let attempts=0,last=-Infinity,verified=false,validTime=0;
+    function finish(text,confirmed=false){
+      if(seekJob!==task)return;
+      stopSeek();seekStatus.textContent=text;
+      if(confirmed&&holdLast){
+        player.dataset.heldLastFrame=String(t);
+        player.dispatchEvent(new Event("atlas-held-last"));
+      }
+    }
+    function examine(evt){
+      if(seekJob!==task||calPlayer()!==player)return;
+      const near=player.readyState>=2&&!player.seeking&&Math.abs(player.currentTime-t)<=.0045;
+      if(near){
+        if(evt?.type==="seeked")verified=true;
+        if(!validTime)validTime=performance.now();
+        // Native seek completion may precede availability of the actual target frame.
+        if(verified||performance.now()-validTime>=240){
+          finish(holdLast?"已停在末帧（"+label+"）":"已定位 "+label,true);return;
+        }
+      }else validTime=0;
+      if(near||player.seeking||player.readyState<1||!inSeekable()||attempts>=3||performance.now()-last<350)return;
+      attempts++;last=performance.now();
+      try{player.currentTime=t}catch(_){/* Some file servers or media engines cannot seek immediately. */}
+    }
+    const unavailable=()=>finish(holdLast?
+      "未能保留末帧。可重新播放，或在进度条可拖动后手动定位。":
+      "未能定位到 "+label+"。可重试，或在进度条可拖动后手动定位。");
+    const limit=setTimeout(unavailable,5200),poll=setInterval(examine,200);
+    opt.signal.addEventListener("abort",()=>{clearTimeout(limit);clearInterval(poll)},{once:true});
+    for(const e of ["loadedmetadata","loadeddata","canplay","progress","seeked"])player.addEventListener(e,examine,opt);
+    for(const e of ["play","pointerdown","keydown"])player.addEventListener(e,stopSeek,opt);
+    player.addEventListener("error",unavailable,opt);
+    seekStatus.textContent="正在定位 "+label+"…";
+    if(player.readyState<1){
+      player.preload="auto";
+      if(player.networkState!==player.NETWORK_LOADING)player.load();
+    }
+    examine();
+  }
+  locate.addEventListener("click",()=>{
+    const t=jumps[state.cal];if(t!==undefined){
+      const player=calPlayer();delete player.dataset.heldLastFrame;player.dispatchEvent(new Event("atlas-held-last"));
+      seekFrame(player,t);
+    }
+  });
+  function renderCal(anchor=null,retry=false){
+    const i=state.cal,e=db.edge[i],before=calPlayer(),hd="plates/cal-native-"+i+".webm",lite="plates/cal-"+i+".webm";
+    const primary=showOriginalSize?hd:lite;
+    let player=before;
+    const previousSource=before.querySelector("source");
+    if(retry||(previousSource.dataset.original||previousSource.getAttribute("src"))!==asset(primary)){
+      // Selection does not decode or fetch a video. Loading starts on explicit play or seek.
+      player=before.cloneNode(false);delete player.dataset.heldLastFrame;player.preload="none";player.poster=asset("plates/cal-native-"+i+".webp");
+      for(const path of (showOriginalSize?[primary,lite]:[lite])){
+        const source=document.createElement("source"),original=asset(path);
+        source.type="video/webm";source.dataset.original=original;
+        let url=original;
+        if(retry&&path===hd&&/^https?:$/.test(location.protocol)&&!original.startsWith("data:")){
+          // A deliberately requested retry must not immediately reuse a cached 404.
+          const fresh=new URL(original,document.baseURI);fresh.searchParams.set("retry",Date.now());
+          source.dataset.retrySource=url=fresh.href;
+        }
+        source.setAttribute("src",url);player.append(source);
+      }
+      const fallback=document.createElement("a");setSourceLink(fallback,lite);fallback.textContent="打开轻量回放";player.append(fallback);
+      stopSeek();before.pause();before.replaceWith(player);
+      document.querySelector('[data-media="cal-video"]').dispatchEvent(new Event("atlas-media-replaced"));
+    }
+    quality.setAttribute("aria-pressed",String(showOriginalSize));
+    if(player!==before||!qualityBindings)bindCalQuality(player,hd,lite,e.label);
+    // Intentional mode changes preserve the paused instant; retries do not autoplay.
+    if(player!==before&&anchor)seekFrame(player,anchor.time,anchor.last);
+    else if(player!==before&&retry){player.preload="auto";player.load()}
+    $("cal-name").textContent=e.label;
+    $("cal-note").textContent=e.note
+      .replace(/^参考 (.+?)；主频 (.+?)；逐帧 RMSE (.+?)。/,"设定频率 $1，测得主频 $2。逐帧均方根误差（RMSE）为 $3。")
+      .replace("参考振幅","设定振幅")
+      .replace("参考液面不动；600 帧均有效。","液面设为静止，600 帧都有读数。")
+      .replace("相对零位的边缘读数 RMS","相对零位的读数均方根为")
+      .replace("理想合成对照，不代表实物仪器精度。","这是合成对照，不是实物仪器的精度。")
+      .replace(/预设遮挡的 (\d+) 帧中，\1 帧均拒绝读数；遮挡外有效覆盖 100%。/,"遮挡的 $1 帧均无读数；其余帧全部可读（100%）。");player.setAttribute("aria-label",e.label+"，独立合成校验视频");
+    const data=$("cal-record");data.href=repro+"edge-v3-"+e.case+".zip";data.title="下载「"+e.label+"」的原始视频与读数";
+    cue.textContent=caseCues[i];locate.hidden=!Object.hasOwn(jumps,i);
+    if(!locate.hidden)locate.textContent="定格 "+jumps[i].toFixed(2)+" 秒的遮挡";
     all("[data-cal]").forEach(j=>j.setAttribute("aria-pressed",String(i===Number(j.dataset.cal))));
   }
   function renderTrace(){
@@ -79,7 +242,12 @@ window.ARCHIVE_ANCHORS=["ab-whole-run-comparison","analysis-time-track","archive
   function activate(anchor,key=false){const el=$(anchor);if(!el)return;el.scrollIntoView({block:"start",behavior:"instant"});if(key){const focus=el.querySelector("h1,h2")||el;focus.tabIndex=-1;focus.focus({preventScroll:true})}}
   const anchors=all('a[href^="#"]').map(a=>[a,a.getAttribute("href").slice(1)]).filter(([,id])=>chapters.has(id));
   function targetState(a){if(a.matches(".main-cta"))return {...state,frame:95,trace:95};if(a.hasAttribute("data-go-gap"))return {...state,frame:269,trace:269};return state}
-  function renderLinks(){for(const [a,id] of anchors)a.href=hashFor(id,targetState(a));const water=$("optical-link");if(water)water.href="water.html"+hashFor("materials",state)}
+  function renderLinks(){for(const [a,id] of anchors)a.href=hashFor(id,targetState(a));const water=$("optical-link");if(water)water.href="water.html"+hashFor("materials",state);
+    const slow=$("water-slow-link");if(slow){
+      const query=hashFor("water-demo",state).split("!")[1];
+      slow.href="water.html?from=water-demo"+(query?"&"+query:"")+"#water-brake";
+    }
+  }
   function update(next,always=false){
     const old=state;state=next;
     if(always||old.frame!==next.frame||old.mode!==next.mode)renderCompare();

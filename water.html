@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121417">
-<meta name="description" content="常速转运与制动慢放的清水光学展示。仿真渲染，非实拍，不作为实验读数。">
+<meta name="description" content="模拟起停下的清水响应与制动慢放。仿真渲染，非实拍，不作为实验读数。">
 <title>清水光学展示 · 转运实验图录</title>
-<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="atlas.css"><script defer src="reader-playback.js"></script>
 </head>
 <body class="optical-page">
 <a class="skip" href="#water-content">跳至正文</a>
@@ -14,30 +14,31 @@
 <main id="water-content">
 <section class="optical-open" aria-labelledby="water-title"><div class="wrap">
 <div class="section-tag">附页 <span></span> 清水光学展示</div>
-<div class="intro-row water-intro"><h1 id="water-title">一杯清水的转运</h1><div><p>先看完整转运，再放慢制动瞬间，看液面怎样回摆。</p><p class="water-boundary"><b>仿真渲染，非实拍。</b> 这两段展示不是主图录 A、B、C 的测量原片，不用于判断实物精度或奖励。</p></div></div>
+<div class="intro-row water-intro"><h1 id="water-title">清水转运的光学仿真</h1><div><p>先看模拟起停中的液面变化，再放慢制动片段观察回摆。</p><p class="water-boundary"><b>仿真渲染，非实拍。</b> 这两段展示不是主图录 A、B、C 的测量原片，不用于判断实物精度或奖励。</p></div></div>
 <figure class="water-primary">
-<div class="water-film-head"><h2>01 <span>常速转运</span></h2><span>5 秒</span></div>
-<video id="water-main" controls playsinline preload="none" width="1440" height="900" poster="water/preview-first-frame.png" aria-label="清水常速转运，仿真渲染，非实拍"><source src="water/water-macro-naturalspeed.mp4" type="video/mp4">当前浏览器不能播放此视频。</video>
-<figcaption>从夹爪开始移动到制动后，关注透明容器内的液面。</figcaption>
+<div class="water-film-head"><h2>01 <span>原速响应</span></h2><span>5 秒</span></div>
+<video id="water-main" controls playsinline preload="none" width="1440" height="900" poster="water/preview-first-frame.png" aria-label="清水对模拟起停的响应，原速五秒，非实拍"><source src="water/water-macro-naturalspeed.mp4" type="video/mp4">当前浏览器不能播放此视频。</video>
+<div class="media-bar"><button class="media-action" type="button" hidden data-media="water-main" data-subject="原速视频" aria-controls="water-main"><span class="media-icon" aria-hidden="true">▶</span><span class="media-verb">播放原速视频</span></button><a href="water/water-macro-naturalspeed.mp4">打开视频文件 ↗</a></div><p id="water-main-status" class="media-status" role="status"></p><figcaption>模拟起停过程中，液面先倾斜，随后回摆。</figcaption>
 </figure>
 </div></section>
 <section class="optical-slow" aria-labelledby="water-brake"><div class="wrap water-split">
-<div class="water-side"><div class="section-tag">02 <span></span> 制动特写</div><h2 id="water-brake">放慢制动瞬间</h2><p>看液面先向一侧倾斜，随后越过近水平位置。这里故意放慢播放，不是机械臂实际运行的速度。</p></div>
+<div class="water-side"><div class="section-tag">02 <span></span> 制动特写</div><h2 id="water-brake">制动时的液面回摆</h2><p>看液面先向一侧倾斜，随后越过近水平位置。这里故意放慢播放，不是机械臂实际运行的速度。</p></div>
 <figure class="water-secondary"><div class="water-film-head"><b>20 倍慢放</b><span>示意片段</span></div>
 <video id="water-slow" controls playsinline preload="none" width="1440" height="900" poster="water/braking-first-frame.webp" aria-label="制动段二十倍慢放，仿真渲染，非实拍"><source src="water/braking-389-401-20x.mp4" type="video/mp4">当前浏览器不能播放此视频。</video>
-<figcaption>慢放仅帮助观察回摆，不增加测量信息。</figcaption></figure>
+<div class="media-bar"><button class="media-action" type="button" hidden data-media="water-slow" data-subject="慢放视频" aria-controls="water-slow"><span class="media-icon" aria-hidden="true">▶</span><span class="media-verb">播放慢放视频</span></button><a href="water/braking-389-401-20x.mp4">打开视频文件 ↗</a></div><p id="water-slow-status" class="media-status" role="status"></p><figcaption>慢放仅帮助观察回摆，不增加测量信息。</figcaption></figure>
 </div></section>
 </main>
 <footer><div class="wrap"><span>清水光学展示</span><a class="water-back" href="index.html#materials">← 返回研究图录</a></div></footer>
 <script>
 (() => {
  const match=location.hash.match(/^#materials(?:!(.*))?$/);
- if(!match||!match[1])return;
- const given=new URLSearchParams(match[1]),keep=new URLSearchParams();
+ const query=new URLSearchParams(location.search),fromHome=query.get("from")==="water-demo";
+ if(!fromHome&&(!match||!match[1]))return;
+ const given=fromHome?query:new URLSearchParams(match[1]),keep=new URLSearchParams();
  for(const [key,test] of [["f",/^(95|269|599)$/],["m",/^full$/],["c",/^[1-6]$/],["r",/^(0|[1-9]\d?|[1-5]\d\d)$/]]){
   const value=given.get(key);if(value!==null && test.test(value))keep.set(key,value);
  }
- document.querySelectorAll(".water-back").forEach(a=>{a.href="index.html#materials"+(keep.size?"!"+keep:"")});
+ document.querySelectorAll(".water-back").forEach(a=>{a.href="index.html#"+(fromHome?"water-demo":"materials")+(keep.size?"!"+keep:"")});
 })();
 </script>
 </body></html>
